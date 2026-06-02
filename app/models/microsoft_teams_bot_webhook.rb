@@ -1,0 +1,2 @@
+class MicrosoftTeamsBotWebhook < ApplicationRecord
+end

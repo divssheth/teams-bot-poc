@@ -1,0 +1,2 @@
+class MicrosoftTenant < ApplicationRecord
+end

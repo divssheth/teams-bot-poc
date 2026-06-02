@@ -1,0 +1,2 @@
+class MicrosoftUser < ApplicationRecord
+end
