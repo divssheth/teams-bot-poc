@@ -17,8 +17,6 @@ class HandleMicrosoftTeamsWebhookJob
 
   private
 
-
-
   def handle_individual_installation(payload)
     return if payload["conversation"]["tenantId"].blank?
     return if payload["from"]["aadObjectId"].blank?
@@ -38,7 +36,10 @@ class HandleMicrosoftTeamsWebhookJob
       },
     )
 
-    Notify::WelcomeToBot::MsTeams.new(microsoft_user).run
+    Microsoft::BotClient.new(@dx360_bot).notify_user(microsoft_user, {
+      type: "message",
+      text: "Welcome to the bot! You can now start using the bot to get information about your account.",
+    })
   end
 
   def handle_team_installation(payload)
@@ -58,12 +59,15 @@ class HandleMicrosoftTeamsWebhookJob
     )
 
     microsoft_team.update!(
-      name: webhook.payload["channelData"]["team"]["name"],
-      service_url: webhook.payload["serviceUrl"],
-      conversation_id: webhook.payload["conversation"]["id"],
-      source_id: webhook.payload["channelData"]["team"]["id"],
+      name: payload["channelData"]["team"]["name"],
+      service_url: payload["serviceUrl"],
+      conversation_id: payload["conversation"]["id"],
+      source_id: payload["channelData"]["team"]["id"],
     )
 
-    ImportMicrosoftTeamsGroupRosterJob.perform_async(microsoft_team.id, @dx360_bot.id)
+    Microsoft::BotClient.new(@dx360_bot).notify_group(microsoft_team, {
+      type: "message",
+      text: "Welcome to the bot! You can now start using the bot to get information about your account.",
+    })
   end
 end
