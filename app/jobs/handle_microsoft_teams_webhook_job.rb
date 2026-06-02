@@ -65,7 +65,7 @@ class HandleMicrosoftTeamsWebhookJob
       source_id: payload["channelData"]["team"]["id"],
     )
 
-    Microsoft::BotClient.new(@dx360_bot).notify_group(microsoft_team, {
+    Microsoft::BotClient.new(@dx360_bot).notify_team(microsoft_team, {
       type: "message",
       text: "Welcome to the bot! You can now start using the bot to get information about your account.",
     })

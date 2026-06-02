@@ -32,54 +32,49 @@ module Microsoft
     # https://learn.microsoft.com/en-us/microsoftteams/platform/graph-api/rsc/resource-specific-consent
     # API doc for endpoint
     # https://learn.microsoft.com/en-us/microsoftteams/platform/bots/how-to/get-teams-context?tabs=json
-    def fetch_members(microsoft_team, continuation_token = nil)
-      reset_access_token
+    # def fetch_members(microsoft_team, continuation_token = nil)
+    #   reset_access_token
 
-      query_string = "?pageSize=500"
-      query_string += "&continuationToken=#{continuation_token}" if continuation_token
+    #   query_string = "?pageSize=500"
+    #   query_string += "&continuationToken=#{continuation_token}" if continuation_token
 
-      service_url = microsoft_team.service_url.presence || "https://smba.trafficmanager.net/amer/" # default the service url
+    #   service_url = microsoft_team.service_url.presence || "https://smba.trafficmanager.net/amer/" # default the service url
 
-      HTTP
-        .auth("Bearer #{@microsoft_bot.access_token}")
-        .headers("Content-Type" => "application/x-www-form-urlencoded")
-        .get("#{service_url}/v3/conversations/#{microsoft_team.conversation_id}/pagedmembers#{query_string}")
-    end
+    #   HTTP
+    #     .auth("Bearer #{@microsoft_bot.access_token}")
+    #     .headers("Content-Type" => "application/x-www-form-urlencoded")
+    #     .get("#{service_url}/v3/conversations/#{microsoft_team.conversation_id}/pagedmembers#{query_string}")
+    # end
 
-    def create_conversation_with_member(microsoft_user, microsoft_tenant)
-      reset_access_token
+    # def create_conversation_with_member(microsoft_user, microsoft_tenant)
+    #   reset_access_token
 
-      body = {
-        "bot" => {
-          "id" => microsoft_tenant.bot_id,
-        },
-        "members" => [
-          {
-            "id" => microsoft_user.member_id,
-          },
-        ],
-        "channelData" => {
-          "tenant" => {
-            "id" => microsoft_tenant.tenant_id,
-          },
-        },
-      }
+    #   body = {
+    #     "bot" => {
+    #       "id" => microsoft_tenant.bot_id,
+    #     },
+    #     "members" => [
+    #       {
+    #         "id" => microsoft_user.member_id,
+    #       },
+    #     ],
+    #     "channelData" => {
+    #       "tenant" => {
+    #         "id" => microsoft_tenant.tenant_id,
+    #       },
+    #     },
+    #   }
 
-      service_url = microsoft_user.service_url.presence || "https://smba.trafficmanager.net/amer/" # default the service url
+    #   service_url = microsoft_user.service_url.presence || "https://smba.trafficmanager.net/amer/" # default the service url
 
-      HTTP
-        .auth("Bearer #{@microsoft_bot.access_token}")
-        .headers("Content-Type" => "application/x-www-form-urlencoded")
-        .post("#{service_url}/v3/conversations", body: body.to_json)
-    end
+    #   HTTP
+    #     .auth("Bearer #{@microsoft_bot.access_token}")
+    #     .headers("Content-Type" => "application/x-www-form-urlencoded")
+    #     .post("#{service_url}/v3/conversations", body: body.to_json)
+    # end
 
-    def notify_user(microsoft_user, opts, retry_number = 0)
-      if microsoft_user.conversation_id.nil?
-        conversation_response = create_conversation_with_member(microsoft_user, microsoft_user.microsoft_tenant)
-        microsoft_user.update(conversation_id: conversation_response.parse["id"])
-      end
-
-      service_url = microsoft_user.service_url.presence || "https://smba.trafficmanager.net/amer/" # default the service url
+    def notify_user(microsoft_user, opts)
+      service_url = microsoft_user.service_url
 
       response = HTTP.auth("Bearer #{@microsoft_bot.access_token}").headers("Content-Type" => "application/x-www-form-urlencoded").post(
         "#{service_url}/v3/conversations/#{microsoft_user.conversation_id}/activities",
@@ -95,8 +90,8 @@ module Microsoft
       end
     end
 
-    def notify_group(microsoft_team, opts, retry_number = 0)
-      service_url = microsoft_team.service_url.presence || "https://smba.trafficmanager.net/amer/" # default the service url
+    def notify_team(microsoft_team, opts)
+      service_url = microsoft_team.service_url
 
       response = HTTP.auth("Bearer #{@microsoft_bot.access_token}").headers("Content-Type" => "application/x-www-form-urlencoded").post(
         "#{service_url}/v3/conversations/#{microsoft_team.conversation_id}/activities",
